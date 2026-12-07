@@ -204,13 +204,6 @@ textarea{
     [CYR, 'ύⳡⲩⲕⲉⲏⲅɯպⳅⲭφыⲃⲁⲡⲣⲟⲗⲇⲿⲉяɥⲥⲙυⲧьⳝю']
   ]);
 
-  var RUNE_CHARS = Array.from('ᛋᛪᚴᛕᛊᚺᛚⰞⰞᛧ℥ᚷᛄⰓᛁᛒᚤᚢᚹᛜᚳᚦᛯⰅᚱᛋᛈᛖᛋᛠⰓᎶᚿᛜ');
-  var RUNES = mkMap([
-    [LAT, 'ᛟᛞᛊᚱᛠᛉᛋᛙᛜᚹᚣᛢᚦᚪᛩᚺᛇᛕᚳᛪᚷᛈᚴᛒᚻᛖ'],
-    ['йцукенгшщзхъфывапролджэячсмитьбю',
-      RUNE_CHARS.slice(0, 8).concat([RUNE_CHARS[8] + RUNE_CHARS[9]], RUNE_CHARS.slice(10, 32), [RUNE_CHARS[32] + RUNE_CHARS[33]])]
-  ]);
-
   var GREEK = mkMap([
     ['QWERTYUIOPASDFGHJKLZXCVBNM', 'ΘΩΕΡΤΥΥΙΟΠΑΣΔΦΓΗΙΚΛΖΧϹVΒΝΜ'],
     [LAT, 'θωερτψυιοπασδφγηϳκλζχϲνβνμ'],
@@ -227,7 +220,6 @@ textarea{
     smallcaps: { name: 'Small Capital', supports: ['lat', 'cyr'], map: SMALLCAPS },
     coptic: { name: 'Coptic', supports: ['lat', 'cyr'], map: COPTIC },
     monospace: { name: 'Monospace', supports: ['lat'], r: [0x1D670, 0x1D68A, 0x1D7F6] },
-    runes: { name: 'Runes', supports: ['lat', 'cyr'], map: RUNES },
     greek: { name: 'Greek', supports: ['lat', 'cyr'], map: GREEK, cs: true },
     random: { name: 'Random', supports: ['lat', 'cyr'], random: true, isNew: true,
       desc: 'Каждая буква получает случайный шрифт. Нажмите на карточку ещё раз, чтобы перемешать заново. Если в тексте есть кириллица, выбираются только шрифты, которые её поддерживают.',
