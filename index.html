@@ -243,6 +243,7 @@ textarea{
   })();
 
   var FONTS = {
+    plain: { name: 'Обычный текст', supports: ['lat', 'cyr'], map: {}, hidden: true },
     sans: { name: 'Sans',      supports: ['lat'], r: [0x1D5A0, 0x1D5BA, 0x1D7E2] },
     bold: { name: 'Sans Bold', supports: ['lat'], r: [0x1D5D4, 0x1D5EE, 0x1D7EC] },
     italic: { name: 'Italic', supports: ['lat'], r: [0x1D608, 0x1D622, 0x1D7E2] },
@@ -291,7 +292,7 @@ textarea{
     }).join('');
   }
 
-  var randPicks = [], randKey = '', disabled = {};
+  var randPicks = [], randKey = '', disabled = { plain: true };
   function randomConvert(s){
     var hasCyr = /[\u0400-\u04FF]/.test(s);
     var pool = Object.keys(FONTS).filter(function(k){
@@ -363,7 +364,7 @@ textarea{
     chip.textContent = convert(f.name, id);
     chip.setAttribute('aria-label', f.name);
     chip.title = f.name;
-    chip.setAttribute('aria-pressed', 'true');
+    chip.setAttribute('aria-pressed', disabled[id] ? 'false' : 'true');
     chip.addEventListener('click', function(){
       var on = chip.getAttribute('aria-pressed') === 'true';
       var left = Object.keys(FONTS).filter(function(k){ return !FONTS[k].random && !FONTS[k].noRandom && !disabled[k]; }).length;
@@ -382,6 +383,7 @@ textarea{
       return (FONTS[b].random ? 1 : 0) - (FONTS[a].random ? 1 : 0);
     }).forEach(function(id, idx){
     var f = FONTS[id];
+    if (f.hidden) return;
     var b = document.createElement('button');
     b.type = 'button';
     b.className = 'fcard reveal' + (f.random ? ' wide' : '');
