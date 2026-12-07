@@ -90,6 +90,10 @@ h1{font-size:1.7rem; margin:0; letter-spacing:-.02em}
   overflow:hidden; white-space:nowrap;
 }
 
+.stxt{display:inline-block; transition:opacity .28s ease, transform .28s ease, filter .28s ease}
+.stxt.out{opacity:0; transform:translateY(-12px); filter:blur(4px)}
+.stxt.pre{opacity:0; transform:translateY(12px); filter:blur(4px); transition:none}
+@media (prefers-reduced-motion: reduce){.stxt{transition:none}}
 .fname{font-weight:700; font-size:1.1rem; line-height:1.2}
 .fcard{position:relative}
 .badge{
@@ -223,6 +227,21 @@ textarea{
     [CYR, 'ύⳡⲩⲕⲉⲏⲅⲱպⳅⲭⲫыⲃⲁⲡⲣⲟⲗⲇⲿⲉяɥⲥⲙυⲧьⳝю']
   ]);
 
+  var SQUIGGLE = mkMap([
+    ['QWERTYUIOPASDFGHJKLZXCVBNM', 'Ɋ₩ĘɌƬƳŲĮǪƤĄŞƊƑƓḨJƘⱢȤҲƇṼƁƝⱮ'.normalize('NFC')],
+    [LAT, 'զῳҽɾԵყմíօρąʂɗƒɠհյƙƖʑҳçѵɓղɱ'.normalize('NFC')]
+  ]);
+
+  var UPSIDE = (function(){
+    var m = {};
+    function add(keys, vals){ Array.from(keys).forEach(function(k, i){ m[k] = vals[i]; }); }
+    add('mnbvcxzlkjhgfdsapoiuytrewq', ['ɯ','u','q','ʌ','ɔ','x','z','l','ʞ','ɾ','ɥ','ƃ','ɟ','p','s','ɐ','d','o','ı\u0323','n','ʎ','ʇ','ɹ','ǝ','ʍ','b']);
+    add('MNBVCXZLKJHGFDSAPOIUYTREWQ', Array.from('WNꓭΛƆXZꓶꓘſHꓨℲꓷS∀ԀOIꓵ⅄ꓕꓤƎMꝹ'));
+    add('0123456789', ['0','\u0196','\u1105','\u0190','\u3123','\u03DB','9','\u3125','8','6']);
+    add('.,?!()[]{}<>&_;', ['\u02D9','\u0027','\u00BF','\u00A1',')','(',']','[','}','{','>','<','\u214B','\u203E','\u061B']);
+    return m;
+  })();
+
   var FONTS = {
     sans: { name: 'Sans',      supports: ['lat'], r: [0x1D5A0, 0x1D5BA, 0x1D7E2] },
     bold: { name: 'Sans Bold', supports: ['lat'], r: [0x1D5D4, 0x1D5EE, 0x1D7EC] },
@@ -233,6 +252,14 @@ textarea{
     coptic: { name: 'Coptic', supports: ['lat', 'cyr'], map: COPTIC },
     monospace: { name: 'Monospace', supports: ['lat'], r: [0x1D670, 0x1D68A, 0x1D7F6] },
     greek: { name: 'Greek', supports: ['lat', 'cyr'], map: GREEK, cs: true },
+    doublestruck: { name: 'Double Struck', supports: ['lat'], r: [0x1D538, 0x1D552, 0x1D7D8],
+      exc: { C: '\u2102', H: '\u210D', N: '\u2115', P: '\u2119', Q: '\u211A', R: '\u211D', Z: '\u2124' } },
+    upside: { name: 'Upsidedown', supports: ['lat'], map: UPSIDE, reverse: true, noRandom: true },
+    squiggle: { name: 'Squiggle', supports: ['lat'], map: SQUIGGLE, cs: true },
+    mathscript: { name: 'Script', supports: ['lat'], r: [0x1D49C, 0x1D4B6, 0x30],
+      exc: { B: '\u212C', E: '\u2130', F: '\u2131', H: '\u210B', I: '\u2110', L: '\u2112', M: '\u2133', R: '\u211B',
+             e: '\u{1D452}', g: '\u{1D454}', o: '\u{1D45C}' } },
+    boldscript: { name: 'Bold Script', supports: ['lat'], r: [0x1D4D0, 0x1D4EA, 0x30] },
     random: { name: 'Random', supports: ['lat', 'cyr'], random: true, isNew: true,
       desc: 'Каждая буква получает случайный шрифт. Нажмите на карточку ещё раз, чтобы перемешать заново. Если в тексте есть кириллица, выбираются только шрифты, которые её поддерживают.',
       sample: function(){ return convert('A', 'bold') + convert('a', 'script'); } }
@@ -248,6 +275,7 @@ textarea{
   function convert(s, id){
     var F = FONTS[id || cur], f = F.r;
     if (F.random) return randomConvert(s);
+    if (F.reverse) return Array.from(s).map(function(ch){ return F.map[ch] || ch; }).reverse().join('');
     return Array.from(s).map(function(ch){
       if (F.map) {
         if (F.cs) return F.map[ch] || ch;
@@ -267,7 +295,7 @@ textarea{
   function randomConvert(s){
     var hasCyr = /[\u0400-\u04FF]/.test(s);
     var pool = Object.keys(FONTS).filter(function(k){
-      return !FONTS[k].random && !disabled[k] && (!hasCyr || FONTS[k].supports.indexOf('cyr') > -1);
+      return !FONTS[k].random && !FONTS[k].noRandom && !disabled[k] && (!hasCyr || FONTS[k].supports.indexOf('cyr') > -1);
     });
     if (!pool.length) return s;
     var key = hasCyr ? 'c' : 'l';
@@ -278,6 +306,33 @@ textarea{
       }
       return convert(ch, randPicks[i]);
     }).join('');
+  }
+
+  function startSampleCycle(el){
+    var last = el.textContent;
+    function pick(){
+      var pool = Object.keys(FONTS).filter(function(k){ return !FONTS[k].random && !FONTS[k].noRandom && !disabled[k]; });
+      var out = '', tries = 0;
+      do {
+        var f1 = pool[Math.floor(Math.random() * pool.length)];
+        var f2 = pool[Math.floor(Math.random() * pool.length)];
+        out = convert('A', f1) + convert('a', f2);
+        tries++;
+      } while (out === last && tries < 10);
+      last = out;
+      return out;
+    }
+    setInterval(function(){
+      if (document.hidden) return;
+      el.classList.add('out');
+      setTimeout(function(){
+        el.textContent = pick();
+        el.classList.remove('out');
+        el.classList.add('pre');
+        void el.offsetWidth;
+        el.classList.remove('pre');
+      }, 280);
+    }, 2000);
   }
 
   function supportsText(a){
@@ -300,7 +355,7 @@ textarea{
   var cyrNames = [];
   Object.keys(FONTS).forEach(function(id){
     var f = FONTS[id];
-    if (f.random) return;
+    if (f.random || f.noRandom) return;
     if (f.supports.indexOf('cyr') > -1) cyrNames.push(f.name);
     var chip = document.createElement('button');
     chip.type = 'button';
@@ -311,7 +366,7 @@ textarea{
     chip.setAttribute('aria-pressed', 'true');
     chip.addEventListener('click', function(){
       var on = chip.getAttribute('aria-pressed') === 'true';
-      var left = Object.keys(FONTS).filter(function(k){ return !FONTS[k].random && !disabled[k]; }).length;
+      var left = Object.keys(FONTS).filter(function(k){ return !FONTS[k].random && !FONTS[k].noRandom && !disabled[k]; }).length;
       if (on && left <= 1) return;
       disabled[id] = on;
       chip.setAttribute('aria-pressed', on ? 'false' : 'true');
@@ -333,7 +388,13 @@ textarea{
     b.style.setProperty('--i', 6 + idx);
     b.dataset.font = id;
     b.setAttribute('aria-pressed', id === cur ? 'true' : 'false');
-    b.appendChild(div('sample', f.sample ? f.sample() : convert('Aa', id)));
+    var smp = div('sample', '');
+    var stxt = document.createElement('span');
+    stxt.className = 'stxt';
+    stxt.textContent = f.sample ? f.sample() : convert('Aa', id);
+    smp.appendChild(stxt);
+    b.appendChild(smp);
+    if (f.random) startSampleCycle(stxt);
     b.appendChild(div('fname', f.name));
     if (f.desc) b.appendChild(div('sdesc', f.desc));
     b.appendChild(div('slabel', 'поддерживает:'));
