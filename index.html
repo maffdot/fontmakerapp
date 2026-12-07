@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FontMaker</title>
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#0b0b0c; --card:#161617; --text:#f5f5f5; --muted:#8e8e93;
+  --border:#2a2a2d; --line:#ffffff; --accent:#ffffff; --accent-text:#0b0b0c;
+  --accent-soft:#232326; --out:#1b1b1d;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b0b0c; --card:#161617; --text:#f5f5f5; --muted:#8e8e93;
+    --border:#2a2a2d; --line:#ffffff; --accent:#ffffff; --accent-text:#0b0b0c;
+    --accent-soft:#232326; --out:#1b1b1d;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b0b0c; --card:#161617; --text:#f5f5f5; --muted:#8e8e93;
+  --border:#2a2a2d; --line:#ffffff; --accent:#ffffff; --accent-text:#0b0b0c;
+  --accent-soft:#232326; --out:#1b1b1d;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#f4f4f5; --card:#ffffff; --text:#151517; --muted:#6e6e73;
+  --border:#dcdcdf; --line:#151517; --accent:#151517; --accent-text:#ffffff;
+  --accent-soft:#ececee; --out:#ededf0;
+  color-scheme:light;
+}
+body{transition:background .3s ease, color .3s ease}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  line-height:1.5; min-height:100vh;
+}
+main{max-width:640px; margin:0 auto; padding:28px 16px 40px}
+h1{font-size:1.7rem; margin:0; letter-spacing:-.02em}
+.topbar{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px}
+.brand{display:flex; align-items:center; gap:12px}
+.theme{display:flex; gap:2px; padding:3px; border:1px solid var(--border); border-radius:999px; background:var(--card)}
+.theme button{
+  width:38px; height:34px; padding:0; border:0; border-radius:999px; cursor:pointer;
+  background:transparent; color:var(--muted); display:grid; place-items:center;
+  transition:background .2s, color .2s, transform .2s cubic-bezier(.3,1.4,.5,1);
+}
+.theme button svg{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+.theme button[aria-pressed="true"]{background:var(--accent); color:var(--accent-text)}
+.theme button:active{transform:scale(.86)}
+.logo{
+  width:44px; height:44px; border-radius:13px; flex:none;
+  background:var(--accent); color:var(--accent-text);
+  display:grid; place-items:center;
+  font-weight:700; font-size:1.25rem; letter-spacing:-.03em;
+}
+.sub{color:var(--muted); margin:0 0 20px; font-size:.95rem}
+
+.fonts{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px}
+.flabel{margin:22px 0 10px; font-size:.8rem; color:var(--muted); text-transform:uppercase; letter-spacing:.06em}
+.fcard{
+  display:block; width:100%; text-align:left; font:inherit; color:var(--text);
+  background:var(--card); border:2px solid var(--border); border-radius:20px;
+  padding:12px; cursor:pointer;
+}
+.fcard[aria-pressed="true"]{border-color:var(--accent); background:var(--accent-soft)}
+.fcard{transition:transform .2s cubic-bezier(.3,1.4,.5,1), border-color .2s, background .2s, box-shadow .2s}
+.fcard[aria-pressed="true"]{box-shadow:0 6px 18px color-mix(in srgb, var(--accent) 22%, transparent)}
+@media (hover:hover){.fcard:hover{transform:translateY(-3px)}}
+.fcard:active{transform:scale(.93)}
+.fcard.wide{grid-column:span 2}
+@media (max-width:330px){.fcard.wide{grid-column:auto}}
+.fcard.pop{animation:pop .4s cubic-bezier(.3,1.4,.5,1)}
+.fcard.pop .sample{animation:wiggle .4s ease}
+@keyframes pop{0%{transform:scale(.93)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+@keyframes wiggle{0%{transform:rotate(0)}30%{transform:rotate(-3deg)}60%{transform:rotate(2deg)}100%{transform:rotate(0)}}
+@media (prefers-reduced-motion: reduce){.fcard,.row button{transition:none}.fcard.pop,.fcard.pop .sample{animation:none}}
+.sample{
+  border:1px solid var(--border); border-radius:14px; background:var(--card);
+  padding:10px 14px; font-size:2.6rem; line-height:1.15; margin-bottom:10px;
+  overflow:hidden; white-space:nowrap;
+}
+
+.fname{font-weight:700; font-size:1.1rem; line-height:1.2}
+.fcard{position:relative}
+.badge{
+  position:absolute; top:-9px; right:14px; pointer-events:none;
+  background:var(--accent); color:var(--accent-text);
+  font-size:.7rem; font-weight:700; letter-spacing:.08em; line-height:1;
+  padding:5px 9px; border-radius:999px;
+}
+.sdesc{color:var(--muted); font-size:.85rem; line-height:1.35; margin-top:4px}
+.slabel{color:var(--muted); font-size:.78rem; margin-top:6px}
+.stext{font-size:1rem; line-height:1.25}
+
+.card{
+  background:var(--card); border:1px solid var(--border);
+  border-radius:16px; padding:14px; margin-bottom:14px;
+}
+label{display:flex; justify-content:space-between; font-size:.8rem;
+  color:var(--muted); margin-bottom:8px; text-transform:uppercase; letter-spacing:.06em}
+textarea{
+  width:100%; min-height:130px; resize:vertical; border:0; outline:0;
+  background:transparent; color:var(--text); font:inherit; font-size:1.05rem;
+}
+.out{background:var(--out); border-color:transparent}
+.out textarea{font-size:1.2rem; min-height:150px}
+.row{display:flex; gap:10px; flex-wrap:wrap}
+.row button{
+  flex:1; min-width:120px; padding:13px 16px; border-radius:12px; font:inherit;
+  font-weight:600; cursor:pointer; border:1px solid var(--border);
+  background:var(--card); color:var(--text);
+}
+.row button.primary{background:var(--accent); color:var(--accent-text); border-color:transparent}
+.row button{transition:transform .2s cubic-bezier(.3,1.4,.5,1)}
+.row button:active{transform:scale(.94)}
+.note{color:var(--muted); font-size:.8rem; margin-top:14px; text-align:center}
+.reveal{animation:rise .6s cubic-bezier(.2,.8,.2,1) backwards; animation-delay:calc(var(--i,0) * 90ms)}
+@keyframes rise{from{opacity:0; transform:translateY(16px)}}
+@media (prefers-reduced-motion: reduce){.reveal{animation:none}}
+</style>
+</head>
+<body>
+<main>
+  <div class="topbar reveal" style="--i:0">
+    <div class="brand"><div class="logo" aria-hidden="true">Aa</div><h1>FontMaker</h1></div>
+    <div class="theme" role="group" aria-label="Тема">
+      <button type="button" data-theme="dark" aria-pressed="true" aria-label="Тёмная тема" title="Тёмная"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+      <button type="button" data-theme="light" aria-pressed="false" aria-label="Светлая тема" title="Светлая"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+    </div>
+  </div>
+  <p class="sub reveal" style="--i:1">Вставьте обычный текст — получите его в красивом шрифте.</p>
+
+  
+
+  <div class="card reveal" style="--i:2">
+    <label for="inp"><span>Обычный текст</span><span id="cnt">0</span></label>
+    <textarea id="inp" placeholder="Введите текст..." autofocus></textarea>
+  </div>
+
+  <div class="card out reveal" style="--i:3">
+    <label for="res"><span>Красивый текст</span></label>
+    <textarea id="res" readonly></textarea>
+  </div>
+
+  <div class="row reveal" style="--i:4">
+    <button class="primary" id="copy">Копировать</button>
+    <button id="clear">Очистить</button>
+  </div>
+
+  <div class="flabel reveal" style="--i:5">Выберите шрифт</div>
+  <div class="fonts" id="fonts" role="group" aria-label="Шрифт"></div>
+
+  
+</main>
+
+<script>
+(function(){
+  // supports: 'lat' — латиница, 'cyr' — кириллица
+  // r: начальные коды Unicode для заглавных, строчных и цифр
+  var SCRIPT = (function(){
+    var keys = Array.from('qwertyuiopasdfghjklzxcvbnmйцукенгшщзхфывапролджэячсмитьбю');
+    var vals = Array.from('qᥕᥱrt𐔤ᥙι𐔖ρᥲ᥉ᦔ𐔥ⳋhjkᥣz᥊ᥴ᥎bᥒⲙύц𐔤ⲕᥱⲏ𐔏ɯպⳅⲭⲫыⲃᥲᥒρ𐔖᥈ⲇⲿⲉяɥᥴⲙυⲧьⳝю');
+    var m = {};
+    keys.forEach(function(k, i){ if (vals[i]) m[k] = vals[i]; });
+    m['ё'] = m['е'] + '\u0308';
+    return m;
+  })();
+
+  var SMALLCAPS = (function(){
+    var keys = Array.from('qwertyuiopasdfghjklzxcvbnmйцукенгшщзхфывапролджэячсмитьбю');
+    var vals = Array.from('ǫᴡᴇʀᴛʏᴜɪᴏᴘᴀsᴅꜰɢʜᴊᴋʟᴢxᴄᴠʙɴᴍйцуᴋᴇнᴦɯщзхɸыʙᴀᴨᴩоᴧдж϶ячᴄʍиᴛьбю');
+    var m = {};
+    keys.forEach(function(k, i){ if (vals[i]) m[k] = vals[i]; });
+    m['ё'] = m['е'] + '\u0308';
+    return m;
+  })();
+
+  var LAT = 'qwertyuiopasdfghjklzxcvbnm';
+  var CYR = 'йцукенгшщзхфывапролджэячсмитьбю';
+  function mkMap(parts){
+    var m = {};
+    parts.forEach(function(p){
+      var keys = Array.from(p[0]);
+      var vals = Array.isArray(p[1]) ? p[1] : Array.from(p[1]);
+      keys.forEach(function(k, i){ if (vals[i]) m[k] = vals[i]; });
+    });
+    if (m['е']) m['ё'] = m['е'] + '\u0308';
+    if (m['Е']) m['Ё'] = m['Е'] + '\u0308';
+    return m;
+  }
+
+  var COPTIC = mkMap([
+    [LAT, 'qⲱⲉrⲧⲩυⲓⲟⲣⲁsⲇғⳋⲏᴊⲕⳑⲍⲭⲥᴠϭⲛⲙ'],
+    [CYR, 'ύⳡⲩⲕⲉⲏⲅɯպⳅⲭφыⲃⲁⲡⲣⲟⲗⲇⲿⲉяɥⲥⲙυⲧьⳝю']
+  ]);
+
+  var RUNE_CHARS = Array.from('ᛋᛪᚴᛕᛊᚺᛚⰞⰞᛧ℥ᚷᛄⰓᛁᛒᚤᚢᚹᛜᚳᚦᛯⰅᚱᛋᛈᛖᛋᛠⰓᎶᚿᛜ');
+  var RUNES = mkMap([
+    [LAT, 'ᛟᛞᛊᚱᛠᛉᛋᛙᛜᚹᚣᛢᚦᚪᛩᚺᛇᛕᚳᛪᚷᛈᚴᛒᚻᛖ'],
+    ['йцукенгшщзхъфывапролджэячсмитьбю',
+      RUNE_CHARS.slice(0, 8).concat([RUNE_CHARS[8] + RUNE_CHARS[9]], RUNE_CHARS.slice(10, 32), [RUNE_CHARS[32] + RUNE_CHARS[33]])]
+  ]);
+
+  var GREEK = mkMap([
+    ['QWERTYUIOPASDFGHJKLZXCVBNM', 'ΘΩΕΡΤΥΥΙΟΠΑΣΔΦΓΗΙΚΛΖΧϹVΒΝΜ'],
+    [LAT, 'θωερτψυιοπασδφγηϳκλζχϲνβνμ'],
+    ['ЙЦУКЕНГШЩЗХФЫВАПРОЛДЖЭЯЧСМИТЬБЮ', 'ЙЦΥΚΕΗΓШЩЗΧΦЫΒΑΠΡΟΛΔЖЭЯЧϹΜИΤЬБЮ'],
+    [CYR, 'ύⳡⲩⲕⲉⲏⲅⲱպⳅⲭⲫыⲃⲁⲡⲣⲟⲗⲇⲿⲉяɥⲥⲙυⲧьⳝю']
+  ]);
+
+  var FONTS = {
+    sans: { name: 'Sans',      supports: ['lat'], r: [0x1D5A0, 0x1D5BA, 0x1D7E2] },
+    bold: { name: 'Sans Bold', supports: ['lat'], r: [0x1D5D4, 0x1D5EE, 0x1D7EC] },
+    italic: { name: 'Italic', supports: ['lat'], r: [0x1D608, 0x1D622, 0x1D7E2] },
+    serifitalic: { name: 'Serif Italic', supports: ['lat'], r: [0x1D434, 0x1D44E, 0x30], exc: { h: '\u210E' } },
+    script: { name: 'Flowing Script', supports: ['lat', 'cyr'], map: SCRIPT },
+    smallcaps: { name: 'Small Capital', supports: ['lat', 'cyr'], map: SMALLCAPS },
+    coptic: { name: 'Coptic', supports: ['lat', 'cyr'], map: COPTIC },
+    monospace: { name: 'Monospace', supports: ['lat'], r: [0x1D670, 0x1D68A, 0x1D7F6] },
+    runes: { name: 'Runes', supports: ['lat', 'cyr'], map: RUNES },
+    greek: { name: 'Greek', supports: ['lat', 'cyr'], map: GREEK, cs: true },
+    random: { name: 'Random', supports: ['lat', 'cyr'], random: true, isNew: true,
+      desc: 'Каждая буква получает случайный шрифт. Нажмите на карточку ещё раз, чтобы перемешать заново. Если в тексте есть кириллица, выбираются только шрифты, которые её поддерживают.',
+      sample: function(){ return convert('A', 'bold') + convert('a', 'script'); } }
+  };
+  var cur = 'sans';
+
+  var inp = document.getElementById('inp');
+  var res = document.getElementById('res');
+  var cnt = document.getElementById('cnt');
+  var copyBtn = document.getElementById('copy');
+  var fontsBox = document.getElementById('fonts');
+
+  function convert(s, id){
+    var F = FONTS[id || cur], f = F.r;
+    if (F.random) return randomConvert(s);
+    return Array.from(s).map(function(ch){
+      if (F.map) {
+        if (F.cs) return F.map[ch] || ch;
+        if (F.keep && ch !== ch.toLowerCase()) return ch;
+        return F.map[ch.toLowerCase()] || ch;
+      }
+      if (F.exc && F.exc[ch]) return F.exc[ch];
+      var c = ch.codePointAt(0);
+      if (c >= 65 && c <= 90)  return String.fromCodePoint(f[0] + c - 65);
+      if (c >= 97 && c <= 122) return String.fromCodePoint(f[1] + c - 97);
+      if (c >= 48 && c <= 57)  return String.fromCodePoint(f[2] + c - 48);
+      return ch;
+    }).join('');
+  }
+
+  var randPicks = [], randKey = '';
+  function randomConvert(s){
+    var hasCyr = /[\u0400-\u04FF]/.test(s);
+    var pool = Object.keys(FONTS).filter(function(k){
+      return !FONTS[k].random && (!hasCyr || FONTS[k].supports.indexOf('cyr') > -1);
+    });
+    var key = hasCyr ? 'c' : 'l';
+    if (randKey !== key) { randPicks = []; randKey = key; }
+    return Array.from(s).map(function(ch, i){
+      if (!randPicks[i] || pool.indexOf(randPicks[i]) < 0) {
+        randPicks[i] = pool[Math.floor(Math.random() * pool.length)];
+      }
+      return convert(ch, randPicks[i]);
+    }).join('');
+  }
+
+  function supportsText(a){
+    var lat = a.indexOf('lat') > -1, cyr = a.indexOf('cyr') > -1;
+    if (lat && cyr) return 'латиницу и кириллицу';
+    return cyr ? 'кириллицу' : 'латиницу';
+  }
+
+  function div(cls, text){
+    var d = document.createElement('div');
+    d.className = cls; d.textContent = text; return d;
+  }
+
+  Object.keys(FONTS).sort(function(a, b){
+      return (FONTS[b].random ? 1 : 0) - (FONTS[a].random ? 1 : 0);
+    }).forEach(function(id, idx){
+    var f = FONTS[id];
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'fcard reveal' + (f.random ? ' wide' : '');
+    b.style.setProperty('--i', 6 + idx);
+    b.dataset.font = id;
+    b.setAttribute('aria-pressed', id === cur ? 'true' : 'false');
+    b.appendChild(div('sample', f.sample ? f.sample() : convert('Aa', id)));
+    b.appendChild(div('fname', f.name));
+    if (f.desc) b.appendChild(div('sdesc', f.desc));
+    b.appendChild(div('slabel', 'поддерживает:'));
+    b.appendChild(div('stext', supportsText(f.supports)));
+    if (f.isNew) b.appendChild(div('badge', 'NEW'));
+    b.addEventListener('click', function(){
+      if (id === cur && FONTS[id].random) randPicks = [];
+      cur = id;
+      b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
+      fontsBox.querySelectorAll('.fcard').forEach(function(x){
+        x.setAttribute('aria-pressed', x === b ? 'true' : 'false');
+      });
+      update();
+    });
+    fontsBox.appendChild(b);
+  });
+
+  
+
+  function update(){
+    res.value = convert(inp.value);
+    res.placeholder = inp.value ? '' : convert('Введите текст...');
+    cnt.textContent = Array.from(inp.value).length;
+  }
+  inp.addEventListener('input', update);
+  update();
+
+  var themeBtns = document.querySelectorAll('.theme button');
+  function setTheme(t, save){
+    document.documentElement.setAttribute('data-theme', t);
+    themeBtns.forEach(function(x){
+      x.setAttribute('aria-pressed', x.dataset.theme === t ? 'true' : 'false');
+    });
+    if (save) { try { localStorage.setItem('fm-theme', t); } catch(e) {} }
+  }
+  var savedTheme = 'dark';
+  try { savedTheme = localStorage.getItem('fm-theme') === 'light' ? 'light' : 'dark'; } catch(e) {}
+  setTheme(savedTheme, false);
+  themeBtns.forEach(function(x){
+    x.addEventListener('click', function(){ setTheme(x.dataset.theme, true); });
+  });
+
+  copyBtn.addEventListener('click', function(){
+    var text = res.value;
+    if (!text) return;
+    function done(){
+      copyBtn.textContent = 'Скопировано ✓';
+      setTimeout(function(){ copyBtn.textContent = 'Копировать'; }, 1500);
+    }
+    function fallback(){
+      res.focus(); res.select();
+      try { document.execCommand('copy'); done(); } catch(e) {}
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, fallback);
+      } else { fallback(); }
+    } catch(e) { fallback(); }
+  });
+
+  document.getElementById('clear').addEventListener('click', function(){
+    inp.value = ''; update(); inp.focus();
+  });
+})();
+</script>
+</body>
+</html>
