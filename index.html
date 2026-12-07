@@ -98,6 +98,18 @@ h1{font-size:1.7rem; margin:0; letter-spacing:-.02em}
   font-size:.7rem; font-weight:700; letter-spacing:.08em; line-height:1;
   padding:5px 9px; border-radius:999px;
 }
+.fpanel{grid-column:1 / -1; background:var(--card); border:1px solid var(--border); border-radius:16px; padding:12px; animation:rise .4s cubic-bezier(.2,.8,.2,1)}
+.fpanel-title{font-size:.8rem; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; margin-bottom:10px}
+.chips{display:flex; flex-wrap:wrap; gap:8px}
+.chip{
+  font:inherit; font-size:.9rem; padding:7px 13px; border-radius:999px; cursor:pointer;
+  border:1px solid var(--border); background:transparent; color:var(--muted);
+  text-decoration:line-through; -webkit-user-select:none; user-select:none;
+  transition:background .2s, color .2s, border-color .2s, transform .2s cubic-bezier(.3,1.4,.5,1);
+}
+.chip[aria-pressed="true"]{background:var(--accent-soft); color:var(--text); border-color:var(--accent); text-decoration:none}
+.chip:active{transform:scale(.9)}
+.fpanel-hint{color:var(--muted); font-size:.8rem; line-height:1.35; margin-top:10px}
 .sdesc{color:var(--muted); font-size:.85rem; line-height:1.35; margin-top:4px}
 .slabel{color:var(--muted); font-size:.78rem; margin-top:6px}
 .stext{font-size:1rem; line-height:1.25}
@@ -251,12 +263,13 @@ textarea{
     }).join('');
   }
 
-  var randPicks = [], randKey = '';
+  var randPicks = [], randKey = '', disabled = {};
   function randomConvert(s){
     var hasCyr = /[\u0400-\u04FF]/.test(s);
     var pool = Object.keys(FONTS).filter(function(k){
-      return !FONTS[k].random && (!hasCyr || FONTS[k].supports.indexOf('cyr') > -1);
+      return !FONTS[k].random && !disabled[k] && (!hasCyr || FONTS[k].supports.indexOf('cyr') > -1);
     });
+    if (!pool.length) return s;
     var key = hasCyr ? 'c' : 'l';
     if (randKey !== key) { randPicks = []; randKey = key; }
     return Array.from(s).map(function(ch, i){
@@ -278,6 +291,38 @@ textarea{
     d.className = cls; d.textContent = text; return d;
   }
 
+  var panel = document.createElement('div');
+  panel.className = 'fpanel';
+  panel.hidden = true;
+  panel.appendChild(div('fpanel-title', 'Шрифты в Random'));
+  var chips = document.createElement('div');
+  chips.className = 'chips';
+  var cyrNames = [];
+  Object.keys(FONTS).forEach(function(id){
+    var f = FONTS[id];
+    if (f.random) return;
+    if (f.supports.indexOf('cyr') > -1) cyrNames.push(f.name);
+    var chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'chip';
+    chip.textContent = convert(f.name, id);
+    chip.setAttribute('aria-label', f.name);
+    chip.title = f.name;
+    chip.setAttribute('aria-pressed', 'true');
+    chip.addEventListener('click', function(){
+      var on = chip.getAttribute('aria-pressed') === 'true';
+      var left = Object.keys(FONTS).filter(function(k){ return !FONTS[k].random && !disabled[k]; }).length;
+      if (on && left <= 1) return;
+      disabled[id] = on;
+      chip.setAttribute('aria-pressed', on ? 'false' : 'true');
+      randPicks = [];
+      update();
+    });
+    chips.appendChild(chip);
+  });
+  panel.appendChild(chips);
+  panel.appendChild(div('fpanel-hint', 'Кириллицу поддерживают: ' + cyrNames.join(', ') + '. Если в тексте есть кириллица, выбираются только они.'));
+
   Object.keys(FONTS).sort(function(a, b){
       return (FONTS[b].random ? 1 : 0) - (FONTS[a].random ? 1 : 0);
     }).forEach(function(id, idx){
@@ -297,6 +342,7 @@ textarea{
     b.addEventListener('click', function(){
       if (id === cur && FONTS[id].random) randPicks = [];
       cur = id;
+      panel.hidden = !FONTS[cur].random;
       b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
       fontsBox.querySelectorAll('.fcard').forEach(function(x){
         x.setAttribute('aria-pressed', x === b ? 'true' : 'false');
@@ -304,6 +350,7 @@ textarea{
       update();
     });
     fontsBox.appendChild(b);
+    if (f.random) fontsBox.appendChild(panel);
   });
 
   
