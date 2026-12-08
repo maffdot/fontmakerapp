@@ -243,10 +243,11 @@ textarea{
   })();
 
   var FONTS = {
-    plain: { name: 'Обычный текст', supports: ['lat', 'cyr'], map: {}, hidden: true },
+    plain: { name: 'Default', supports: ['lat', 'cyr'], map: {}, hidden: true },
     sans: { name: 'Sans',      supports: ['lat'], r: [0x1D5A0, 0x1D5BA, 0x1D7E2] },
     bold: { name: 'Sans Bold', supports: ['lat'], r: [0x1D5D4, 0x1D5EE, 0x1D7EC] },
     italic: { name: 'Italic', supports: ['lat'], r: [0x1D608, 0x1D622, 0x1D7E2] },
+    bolditalic: { name: 'Bold Italic', supports: ['lat'], r: [0x1D63C, 0x1D656, 0x1D7EC] },
     serifitalic: { name: 'Serif Italic', supports: ['lat'], r: [0x1D434, 0x1D44E, 0x30], exc: { h: '\u210E' } },
     script: { name: 'Flowing Script', supports: ['lat', 'cyr'], map: SCRIPT },
     smallcaps: { name: 'Small Capital', supports: ['lat', 'cyr'], map: SMALLCAPS },
@@ -261,6 +262,8 @@ textarea{
       exc: { B: '\u212C', E: '\u2130', F: '\u2131', H: '\u210B', I: '\u2110', L: '\u2112', M: '\u2133', R: '\u211B',
              e: '\u{1D452}', g: '\u{1D454}', o: '\u{1D45C}' } },
     boldscript: { name: 'Bold Script', supports: ['lat'], r: [0x1D4D0, 0x1D4EA, 0x30] },
+    fraktur: { name: 'Fraktur', supports: ['lat'], r: [0x1D504, 0x1D51E, 0x30],
+      exc: { C: '\u212D', H: '\u210C', I: '\u2111', R: '\u211C', Z: '\u2128' } },
     random: { name: 'Random', supports: ['lat', 'cyr'], random: true, isNew: true,
       desc: 'Каждая буква получает случайный шрифт. Нажмите на карточку ещё раз, чтобы перемешать заново. Если в тексте есть кириллица, выбираются только шрифты, которые её поддерживают.',
       sample: function(){ return convert('A', 'bold') + convert('a', 'script'); } }
