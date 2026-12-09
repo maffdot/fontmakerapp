@@ -114,6 +114,43 @@ h1{font-size:1.7rem; margin:0; letter-spacing:-.02em}
 .chip[aria-pressed="true"]{background:var(--accent-soft); color:var(--text); border-color:var(--accent); text-decoration:none}
 .chip:active{transform:scale(.9)}
 .fpanel-hint{color:var(--muted); font-size:.8rem; line-height:1.35; margin-top:10px}
+.fpanel-title.sp{margin-top:16px}
+input[type=range]{width:100%; accent-color:var(--accent); margin:2px 0 0}
+.enter{animation:rise .4s cubic-bezier(.2,.8,.2,1)}
+.menu-btn{
+  width:40px; height:40px; flex:none; padding:0; cursor:pointer;
+  border:1px solid var(--border); border-radius:12px; background:var(--card); color:var(--text);
+  display:grid; place-items:center; transition:transform .2s cubic-bezier(.3,1.4,.5,1);
+}
+.menu-btn svg{width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round}
+.menu-btn:active{transform:scale(.88)}
+.scrim{position:fixed; inset:0; z-index:40; background:rgba(0,0,0,.55); opacity:0; pointer-events:none; transition:opacity .3s ease}
+.scrim.show{opacity:1; pointer-events:auto}
+.sidebar{
+  position:fixed; top:0; bottom:0; left:0; z-index:50; width:min(300px, 84vw); overflow-y:auto;
+  background:var(--card); border-right:1px solid var(--border);
+  padding:calc(env(safe-area-inset-top,0px) + 18px) 14px calc(env(safe-area-inset-bottom,0px) + 18px);
+  transform:translateX(-100%); visibility:hidden;
+  transition:transform .32s cubic-bezier(.2,.8,.2,1), visibility 0s linear .32s;
+}
+.sidebar.open{transform:none; visibility:visible; transition:transform .32s cubic-bezier(.2,.8,.2,1), visibility 0s}
+.side-title{font-size:.8rem; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; margin:0 6px 12px}
+.side-item{
+  display:flex; align-items:center; gap:12px; width:100%; text-align:left; font:inherit; color:var(--text);
+  background:transparent; border:1px solid var(--border); border-radius:16px; padding:12px; margin-bottom:10px; cursor:pointer;
+  transition:transform .2s cubic-bezier(.3,1.4,.5,1), background .2s, border-color .2s;
+}
+.side-item[aria-pressed="true"]{background:var(--accent-soft); border-color:var(--accent)}
+.side-item{position:relative}
+.side-item:active{transform:scale(.97)}
+.side-icon{
+  flex:none; width:44px; height:44px; border-radius:12px; border:1px solid var(--border); background:var(--card);
+  display:grid; place-items:center; font-weight:700; font-size:1.15rem;
+}
+.side-text{display:flex; flex-direction:column; min-width:0}
+.side-name{font-weight:700}
+.side-desc{color:var(--muted); font-size:.8rem; line-height:1.3}
+@media (max-width:400px){h1{font-size:1.4rem} .logo{width:38px; height:38px; font-size:1.1rem} .brand{gap:10px}}
 .sdesc{color:var(--muted); font-size:.85rem; line-height:1.35; margin-top:4px}
 .slabel{color:var(--muted); font-size:.78rem; margin-top:6px}
 .stext{font-size:1rem; line-height:1.25}
@@ -132,7 +169,7 @@ textarea{
 .out textarea{font-size:1.2rem; min-height:150px}
 .row{display:flex; gap:10px; flex-wrap:wrap}
 .row button{
-  flex:1; min-width:120px; padding:13px 16px; border-radius:12px; font:inherit;
+  flex:1; min-width:96px; padding:13px 16px; border-radius:12px; font:inherit;
   font-weight:600; cursor:pointer; border:1px solid var(--border);
   background:var(--card); color:var(--text);
 }
@@ -148,7 +185,7 @@ textarea{
 <body>
 <main>
   <div class="topbar reveal" style="--i:0">
-    <div class="brand"><div class="logo" aria-hidden="true">Aa</div><h1>FontMaker</h1></div>
+    <div class="brand"><button type="button" class="menu-btn" id="menuBtn" aria-label="Меню режимов" aria-expanded="false" aria-controls="sidebar"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div class="logo" aria-hidden="true">Aa</div><h1>FontMaker</h1></div>
     <div class="theme" role="group" aria-label="Тема">
       <button type="button" data-theme="dark" aria-pressed="true" aria-label="Тёмная тема" title="Тёмная"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
       <button type="button" data-theme="light" aria-pressed="false" aria-label="Светлая тема" title="Светлая"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
@@ -171,13 +208,47 @@ textarea{
   <div class="row reveal" style="--i:4">
     <button class="primary" id="copy">Копировать</button>
     <button id="clear">Очистить</button>
+    <button id="shuffle" hidden>Перемешать</button>
   </div>
 
+  <div id="fontsSection">
   <div class="flabel reveal" style="--i:5">Выберите шрифт</div>
   <div class="fonts" id="fonts" role="group" aria-label="Шрифт"></div>
+  </div>
+
+  <div id="marksSection" hidden>
+    <div class="flabel">Диакритика</div>
+    <div class="fpanel">
+      <div class="fpanel-title">Основа</div>
+      <div class="chips" style="margin-bottom:16px"><button type="button" class="chip" id="useFont" aria-pressed="true">Шрифт: Sans</button><button type="button" class="chip" id="safeMode" aria-pressed="true">Только отображаемые</button></div>
+      <label for="intensity"><span>Интенсивность</span><span id="intVal">3</span></label>
+      <input type="range" id="intensity" min="1" max="12" value="3">
+      <div class="fpanel-title sp">Где добавлять</div>
+      <div class="chips" id="posChips">
+        <button type="button" class="chip" data-pos="up" aria-pressed="true">Сверху</button>
+        <button type="button" class="chip" data-pos="mid" aria-pressed="true">Посередине</button>
+        <button type="button" class="chip" data-pos="down" aria-pressed="true">Снизу</button>
+      </div>
+      <div class="fpanel-hint">К каждой букве добавляются случайные комбинируемые знаки из диапазона U+0300–U+036F. Текст берётся из режима «Шрифты» уже в выбранном шрифте. Кнопка «Перемешать» собирает знаки заново. «Только отображаемые» убирает знаки, которые этот браузер не умеет рисовать (из-за них появляются квадраты). Если выключить, знаки добавятся без проверки, и в других приложениях они отобразятся.</div>
+    </div>
+  </div>
 
   
 </main>
+
+<div class="scrim" id="scrim"></div>
+<aside class="sidebar" id="sidebar" aria-label="Режимы">
+  <div class="side-title">Режимы</div>
+  <button type="button" class="side-item" data-mode="fonts" aria-pressed="true">
+    <span class="side-icon">Aa</span>
+    <span class="side-text"><span class="side-name">Шрифты</span><span class="side-desc">Красивые Unicode-шрифты</span></span>
+  </button>
+  <button type="button" class="side-item" data-mode="marks" aria-pressed="false">
+    <span class="badge">NEW</span>
+    <span class="side-icon">A&#x0301;&#x0323;</span>
+    <span class="side-text"><span class="side-name">Диакритика</span><span class="side-desc">Случайные знаки U+0300–U+036F над и под буквами</span></span>
+  </button>
+</aside>
 
 <script>
 (function(){
@@ -423,13 +494,175 @@ textarea{
 
   
 
+  var mode = 'fonts';
+  var markCache = [], markFont = true, markSafe = true;
+  var mctx = null, fontFallback = false, poolMemo = {};
+  var markOpts = { intensity: 3, up: true, mid: true, down: true };
+  function rng(a, b){ var r = []; for (var i = a; i <= b; i++) r.push(i); return r; }
+  var MARKS = {
+    up: [].concat(rng(0x300, 0x315), [0x31A], rng(0x33D, 0x344), [0x346], rng(0x34A, 0x34C), rng(0x350, 0x352), rng(0x357, 0x358), [0x35B], rng(0x363, 0x36F)),
+    mid: [0x31B, 0x321, 0x322, 0x327, 0x328].concat(rng(0x334, 0x338), rng(0x35C, 0x362)),
+    down: [].concat(rng(0x316, 0x319), rng(0x31C, 0x320), rng(0x323, 0x326), rng(0x329, 0x333), rng(0x339, 0x33C), [0x345], rng(0x347, 0x349), [0x34D, 0x34E], rng(0x353, 0x356), rng(0x359, 0x35A))
+  };
+  // Знак подходит к букве, если вместе с ней не меняет ширину (рисуется поверх, а не «квадратом»)
+  var MARKS_ALL = { up: MARKS.up.slice(), mid: MARKS.mid.slice(), down: MARKS.down.slice() };
+  function markFits(ch, cp){
+    if (!mctx || !markSafe) return true;
+    var m = String.fromCharCode(cp);
+    return Math.abs(mctx.measureText(ch + m).width - mctx.measureText(ch).width) < 0.5;
+  }
+  function markPool(ch){
+    var key = ch + (markOpts.up ? 'u' : '') + (markOpts.mid ? 'm' : '') + (markOpts.down ? 'd' : '') + (markSafe ? 's' : '');
+    if (poolMemo[key]) return poolMemo[key];
+    var list = [];
+    ['up', 'mid', 'down'].forEach(function(g){ if (markOpts[g]) list = list.concat((markSafe ? MARKS : MARKS_ALL)[g]); });
+    poolMemo[key] = list.filter(function(cp){ return markFits(ch, cp); });
+    return poolMemo[key];
+  }
+  // Буква вместе со всеми выбранными знаками должна рисоваться целиком: по отдельности знаки могут
+  // подходить, а вместе — нет (тогда возникают квадраты).
+  function clusterFits(ch, cps){
+    if (!mctx || !markSafe) return true;
+    var w = mctx.measureText(ch + String.fromCharCode.apply(null, cps)).width;
+    return Math.abs(w - mctx.measureText(ch).width) < 0.5;
+  }
+  function isPlain(ch){ return /\s/.test(ch) || /[\u0300-\u036f]/.test(ch); }
+
+  // Основа для знаков: текст в выбранном шрифте. Если устройство не рисует знаки
+  // поверх букв этого шрифта (получились бы квадраты), берём обычный текст.
+  function baseText(t){
+    fontFallback = false;
+    if (!markFont) return t;
+    var st = convert(t);
+    if (st === t) return st;
+    var bad = Array.from(st).some(function(ch){ return !isPlain(ch) && markPool(ch).length === 0; });
+    if (bad) { fontFallback = true; return t; }
+    return st;
+  }
+
+  function zalgo(s, cache){
+    return Array.from(s).map(function(ch, i){
+      if (isPlain(ch)) return ch;
+      var pool = markPool(ch);
+      if (!pool.length) return ch;
+      var c = cache[i];
+      if (!c || c.b !== ch) {
+        var cnt = 1 + Math.floor(Math.random() * markOpts.intensity), arr = [];
+        for (var tries = 0; arr.length < cnt && tries < cnt * 8; tries++) {
+          var cp = pool[Math.floor(Math.random() * pool.length)];
+          if (clusterFits(ch, arr.concat(cp))) arr.push(cp);
+        }
+        c = cache[i] = { b: ch, m: arr };
+      }
+      return ch + String.fromCharCode.apply(null, c.m);
+    }).join('');
+  }
+
+  // Оставляем только те знаки, которые шрифт устройства умеет рисовать:
+  // у настоящего комбинируемого знака нулевая ширина, а у «квадрата» она не нулевая.
+  (function filterMarks(){
+    try {
+      var ctx = document.createElement('canvas').getContext('2d');
+      mctx = ctx;
+      var cs = getComputedStyle(res);
+      ctx.font = cs.fontSize + ' ' + cs.fontFamily;
+      var bases = ['a', '\u044f'];
+      var bw = bases.map(function(b){ return ctx.measureText(b).width; });
+      var ok = function(cp){
+        var m = String.fromCharCode(cp);
+        return bases.every(function(b, i){ return Math.abs(ctx.measureText(b + m).width - bw[i]) < 0.5; });
+      };
+      var groups = ['up', 'mid', 'down'], kept = {}, total = 0;
+      groups.forEach(function(g){ kept[g] = MARKS[g].filter(ok); total += kept[g].length; });
+      if (total < 8) return;
+      groups.forEach(function(g){ MARKS[g] = kept[g]; });
+      document.querySelectorAll('#posChips .chip').forEach(function(c){
+        
+      });
+    } catch (e) {}
+  })();
+
   function update(){
-    res.value = convert(inp.value);
-    res.placeholder = inp.value ? '' : convert('Введите текст...');
+    res.value = mode === 'marks' ? zalgo(baseText(inp.value), markCache) : convert(inp.value);
+    res.placeholder = inp.value ? '' : (mode === 'marks' ? zalgo(baseText('Введите текст...'), []) : convert('Введите текст...'));
     cnt.textContent = Array.from(inp.value).length;
+    if (mode === 'marks') useFontBtn.textContent = 'Шрифт: ' + FONTS[cur].name + (markFont && fontFallback ? ' (знаки не поддерживаются)' : '');
   }
   inp.addEventListener('input', update);
   update();
+
+  var menuBtn = document.getElementById('menuBtn');
+  var sidebar = document.getElementById('sidebar');
+  var scrim = document.getElementById('scrim');
+  var sideItems = document.querySelectorAll('.side-item');
+  var fontsSection = document.getElementById('fontsSection');
+  var marksSection = document.getElementById('marksSection');
+  var shuffleBtn = document.getElementById('shuffle');
+  var useFontBtn = document.getElementById('useFont');
+
+  function openSide(){
+    sidebar.classList.add('open'); scrim.classList.add('show');
+    menuBtn.setAttribute('aria-expanded', 'true');
+  }
+  function closeSide(){
+    sidebar.classList.remove('open'); scrim.classList.remove('show');
+    menuBtn.setAttribute('aria-expanded', 'false');
+  }
+  menuBtn.addEventListener('click', function(){
+    if (sidebar.classList.contains('open')) closeSide(); else openSide();
+  });
+  scrim.addEventListener('click', closeSide);
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeSide(); });
+
+  function setMode(m){
+    mode = m;
+    fontsSection.hidden = m !== 'fonts';
+    marksSection.hidden = m !== 'marks';
+    shuffleBtn.hidden = m !== 'marks';
+    useFontBtn.textContent = 'Шрифт: ' + FONTS[cur].name;
+    var shown = m === 'marks' ? marksSection : fontsSection;
+    shown.classList.remove('enter'); void shown.offsetWidth; shown.classList.add('enter');
+    sideItems.forEach(function(x){ x.setAttribute('aria-pressed', x.dataset.mode === m ? 'true' : 'false'); });
+    closeSide();
+    update();
+  }
+  sideItems.forEach(function(x){
+    x.addEventListener('click', function(){ setMode(x.dataset.mode); });
+  });
+
+  var intensity = document.getElementById('intensity');
+  var intVal = document.getElementById('intVal');
+  intensity.addEventListener('input', function(){
+    markOpts.intensity = +intensity.value;
+    intVal.textContent = intensity.value;
+    markCache = [];
+    update();
+  });
+  document.querySelectorAll('#posChips .chip').forEach(function(c){
+    c.addEventListener('click', function(){
+      var g = c.dataset.pos, on = c.getAttribute('aria-pressed') === 'true';
+      var left = ['up', 'mid', 'down'].filter(function(k){ return markOpts[k]; }).length;
+      if (on && left <= 1) return;
+      markOpts[g] = !on;
+      c.setAttribute('aria-pressed', on ? 'false' : 'true');
+      markCache = [];
+      update();
+    });
+  });
+  shuffleBtn.addEventListener('click', function(){ markCache = []; update(); });
+  var safeBtn = document.getElementById('safeMode');
+  safeBtn.addEventListener('click', function(){
+    markSafe = !markSafe;
+    safeBtn.setAttribute('aria-pressed', markSafe ? 'true' : 'false');
+    markCache = [];
+    update();
+  });
+  useFontBtn.addEventListener('click', function(){
+    markFont = !markFont;
+    useFontBtn.setAttribute('aria-pressed', markFont ? 'true' : 'false');
+    markCache = [];
+    update();
+  });
 
   var themeBtns = document.querySelectorAll('.theme button');
   function setTheme(t, save){
